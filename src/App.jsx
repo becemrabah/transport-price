@@ -39,17 +39,19 @@ export default function App() {
   const [weight, setWeight] = useState("");
   const [volume, setVolume] = useState("");
 
-  // VALIDATION
   const [errors, setErrors] = useState({});
 
   const mapRef = useRef(null);
   const pickupAutoRef = useRef(null);
   const dropoffAutoRef = useRef(null);
 
+  // 🌍 TRANSLATIONS
   const t = {
     de: {
       pickup: "Abholadresse",
       dropoff: "Zieladresse",
+      pickupBtn: "📍 Abholpunkt",
+      dropoffBtn: "🎯 Zielpunkt",
       vehicle: "Fahrzeug",
       weight: "Gewicht",
       volume: "Volumen",
@@ -61,22 +63,25 @@ export default function App() {
     en: {
       pickup: "Pickup",
       dropoff: "Dropoff",
+      pickupBtn: "📍 Pickup point",
+      dropoffBtn: "🎯 Dropoff point",
       vehicle: "Vehicle",
       weight: "Weight",
       volume: "Volume",
-      calc: "Calculate",
+      calc: "Calculate price",
       reset: "Reset",
       distance: "Distance",
       required: "Required",
     },
   }[lang];
 
+  // MOVE MAP
   const moveMap = (pos) => {
     mapRef.current?.panTo(pos);
     mapRef.current?.setZoom(12);
   };
 
-  // MAP CLICK
+  // MAP CLICK (pickup/dropoff mode)
   const onMapClick = (e) => {
     const pos = {
       lat: e.latLng.lat(),
@@ -102,6 +107,7 @@ export default function App() {
     });
   };
 
+  // AUTOCOMPLETE
   const onPickupChanged = () => {
     const place = pickupAutoRef.current.getPlace();
     if (!place?.geometry) return;
@@ -130,18 +136,15 @@ export default function App() {
     moveMap(pos);
   };
 
-  // VALIDATION (IMPORTANT)
+  // VALIDATION
   const validate = () => {
     const err = {};
-
     if (!pickup) err.pickup = true;
     if (!dropoff) err.dropoff = true;
-
     if (!weight || Number(weight) < 0) err.weight = true;
     if (!volume || Number(volume) < 0) err.volume = true;
 
     setErrors(err);
-
     return Object.keys(err).length === 0;
   };
 
@@ -183,6 +186,7 @@ export default function App() {
     );
   };
 
+  // RESET
   const reset = () => {
     setPickup(null);
     setDropoff(null);
@@ -204,37 +208,54 @@ export default function App() {
 
       {/* HEADER */}
       <div className="flex justify-between p-3">
-        <h1 className="font-bold">🚚 Transport</h1>
+        <h1 className="font-bold">🚚 Transport SaaS</h1>
 
         <div className="flex gap-2">
-          <button onClick={() => setLang(lang === "de" ? "en" : "de")}
-            className="px-2 py-1 text-xs bg-gray-700 rounded">
+          <button
+            onClick={() => setLang(lang === "de" ? "en" : "de")}
+            className="px-2 py-1 text-xs bg-gray-700 rounded"
+          >
             {lang.toUpperCase()}
           </button>
 
-          <button onClick={() => setDark(!dark)}
-            className="px-2 py-1 text-xs bg-blue-600 rounded">
+          <button
+            onClick={() => setDark(!dark)}
+            className="px-2 py-1 text-xs bg-blue-600 rounded"
+          >
             {dark ? "☀" : "🌙"}
           </button>
         </div>
       </div>
 
+      {/* MAIN */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 p-3">
 
-        {/* LEFT */}
+        {/* LEFT CARD */}
         <div className={`p-3 rounded-xl border space-y-2
           ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200 text-black"}`}>
 
-          {/* MODE */}
+          {/* MODE BUTTONS */}
           <div className="flex gap-2">
-            <button onClick={() => setPickMode("pickup")}
-              className={`w-1/2 text-xs py-1 rounded ${pickMode === "pickup" ? "bg-blue-600 text-white" : "bg-gray-700"}`}>
-              Pickup
+            <button
+              onClick={() => setPickMode("pickup")}
+              className={`w-1/2 text-xs py-1 rounded ${
+                pickMode === "pickup"
+                  ? "bg-blue-600 text-white"
+                  : dark ? "bg-gray-700" : "bg-gray-200"
+              }`}
+            >
+              {t.pickupBtn}
             </button>
 
-            <button onClick={() => setPickMode("dropoff")}
-              className={`w-1/2 text-xs py-1 rounded ${pickMode === "dropoff" ? "bg-blue-600 text-white" : "bg-gray-700"}`}>
-              Dropoff
+            <button
+              onClick={() => setPickMode("dropoff")}
+              className={`w-1/2 text-xs py-1 rounded ${
+                pickMode === "dropoff"
+                  ? "bg-blue-600 text-white"
+                  : dark ? "bg-gray-700" : "bg-gray-200"
+              }`}
+            >
+              {t.dropoffBtn}
             </button>
           </div>
 
@@ -343,6 +364,7 @@ export default function App() {
             {directions && <DirectionsRenderer directions={directions} />}
           </GoogleMap>
         </div>
+
       </div>
     </div>
   );
